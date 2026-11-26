@@ -101,11 +101,15 @@ fun HomePagerMaterial(
             } else if (state.showKernelPrBuildWarning) {
                 WarningCard(stringResource(id = R.string.home_pr_kernel_warning), level = WarningLevel.Notice)
             }
+            LspStatusCard(
+                state = state,
+                modifier = Modifier.fillMaxWidth(),
+            )
             InfoCard(systemInfo = state.systemInfo)
             SupportLinks(onOpenUrl = actions.onOpenUrl)
             Spacer(
                 Modifier.height(
-                    bottomInnerPadding + if (!Natives.isFullFeatured())
+                    bottomInnerPadding + if (false)
                         WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() else 0.dp
                 )
             )

@@ -135,6 +135,10 @@ fun HomePagerMiuix(
                         } else if (state.showKernelPrBuildWarning) {
                             WarningCard(stringResource(id = R.string.home_pr_kernel_warning), level = WarningLevel.Notice)
                         }
+                        LspStatusCard(
+                            state = state,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                         InfoCard(
                             systemInfo = state.systemInfo,
                             modifier = Modifier.fillMaxWidth(),
@@ -145,7 +149,7 @@ fun HomePagerMiuix(
                         )
                         Spacer(
                             Modifier.height(
-                                bottomInnerPadding + if (!Natives.isFullFeatured())
+                                bottomInnerPadding + if (false)
                                     WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() else 0.dp
                             )
                         )

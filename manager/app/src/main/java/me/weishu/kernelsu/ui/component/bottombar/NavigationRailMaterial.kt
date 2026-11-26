@@ -47,7 +47,7 @@ fun NavigationRailMaterial(
     navigationBadge: NavigationBadgeState,
     modifier: Modifier = Modifier,
 ) {
-    val fullFeatured = Natives.isFullFeatured()
+    val fullFeatured = true
     if (!fullFeatured) return
 
     val mainPagerState = LocalMainPagerState.current
