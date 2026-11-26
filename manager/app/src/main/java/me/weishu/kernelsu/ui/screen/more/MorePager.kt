@@ -72,7 +72,7 @@ private fun MoreMiuix(bottomPadding: Dp) {
                 MiuixText(
                     text = "关于与设备信息",
                     fontSize = 14.sp,
-                    color = MiuixTheme.colorScheme.onSurfaceVariant,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                 )
             }
             Spacer(Modifier.height(12.dp))
@@ -109,7 +109,7 @@ private fun MoreMiuix(bottomPadding: Dp) {
                         Icon(
                             imageVector = Icons.Filled.OpenInNew,
                             contentDescription = null,
-                            tint = MiuixTheme.colorScheme.onSurfaceVariant,
+                            tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                         )
                     },
                 )
@@ -126,7 +126,7 @@ private fun MoreMiuix(bottomPadding: Dp) {
                         Icon(
                             imageVector = Icons.Filled.OpenInNew,
                             contentDescription = null,
-                            tint = MiuixTheme.colorScheme.onSurfaceVariant,
+                            tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                         )
                     },
                 )

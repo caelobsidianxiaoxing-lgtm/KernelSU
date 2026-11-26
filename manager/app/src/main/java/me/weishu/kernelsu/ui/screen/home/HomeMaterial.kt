@@ -16,6 +16,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -297,6 +298,36 @@ private fun SupportLinks(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun WarningCard(
+    message: String,
+    level: WarningLevel = WarningLevel.Error,
+    onClick: (() -> Unit)? = null
+) {
+    val containerColor = when (level) {
+        WarningLevel.Error -> MaterialTheme.colorScheme.errorContainer
+        WarningLevel.Notice -> MaterialTheme.colorScheme.tertiaryContainer
+    }
+    val content = @Composable {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+        ) {
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.contentColorFor(containerColor)
+            )
+        }
+    }
+    if (onClick != null) {
+        TonalCard(containerColor = containerColor, onClick = onClick, content = content)
+    } else {
+        TonalCard(containerColor = containerColor, content = content)
     }
 }
 
