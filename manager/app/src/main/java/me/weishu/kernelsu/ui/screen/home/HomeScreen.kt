@@ -77,6 +77,7 @@ fun HomePager(
                 }
             }
         },
+        onRefresh = viewModel::refresh,
     )
 
     when (LocalUiMode.current) {

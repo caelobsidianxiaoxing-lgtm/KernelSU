@@ -104,6 +104,7 @@ fun HomePagerMaterial(
             LspStatusCard(
                 state = state,
                 modifier = Modifier.fillMaxWidth(),
+                onRefresh = actions.onRefresh,
             )
             InfoCard(systemInfo = state.systemInfo)
             SupportLinks(onOpenUrl = actions.onOpenUrl)

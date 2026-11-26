@@ -26,6 +26,8 @@ data class HomeUiState(
     val systemInfo: SystemInfo,
     val lsposedInjected: Boolean = false,
     val lsposedEvidence: String = "",
+    val rootGranted: Boolean = false,
+    val rootDetail: String = "",
 ) {
     val isSELinuxPermissive: Boolean
         get() = systemInfo.selinuxStatus == "Permissive"
@@ -66,4 +68,5 @@ data class HomeActions(
     val onInstallClick: () -> Unit,
     val onOpenUrl: (String) -> Unit,
     val onJailbreakClick: () -> Unit = {},
+    val onRefresh: () -> Unit = {},
 )

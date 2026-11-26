@@ -20,6 +20,8 @@ import me.weishu.kernelsu.ksuApp
 import me.weishu.kernelsu.ui.screen.home.HomeUiState
 import me.weishu.kernelsu.ui.screen.home.SystemInfo
 import me.weishu.kernelsu.ui.screen.home.getManagerVersion
+import me.weishu.kernelsu.ui.util.EnvironmentProbe
+import me.weishu.kernelsu.ui.util.EnvironmentResult
 import me.weishu.kernelsu.ui.util.LsposedProbe
 import me.weishu.kernelsu.ui.util.checkNewVersion
 import me.weishu.kernelsu.ui.util.getSELinuxStatusRaw
@@ -36,7 +38,8 @@ class HomeViewModel(
 
     fun refresh() {
         viewModelScope.launch {
-            val baseState = withContext(Dispatchers.IO) { buildState() }
+            val env = withContext(Dispatchers.IO) { EnvironmentProbe.detect(ksuApp) }
+            val baseState = withContext(Dispatchers.IO) { buildState(env) }
             _uiState.update { baseState }
             if (baseState.checkUpdateEnabled) {
                 val latestVersionInfo = withContext(Dispatchers.IO) { checkNewVersion() }
@@ -45,7 +48,14 @@ class HomeViewModel(
         }
     }
 
-    private fun buildState(): HomeUiState {
+    private fun buildState(
+        env: EnvironmentResult = EnvironmentResult(
+            rootGranted = false,
+            rootDetail = "正在检测 Root…",
+            lsposed = false,
+            lsposedDetail = "正在检测 LSPosed…",
+        ),
+    ): HomeUiState {
         val kernelVersion = getKernelVersion()
         // 去掉内核能力检测：无论有没有 KSU 内核，都按可用状态构建页面。
         val isManager = true
@@ -53,9 +63,9 @@ class HomeViewModel(
         val kernelUAPIVersion = if (isManager) Natives.kernelUAPIVersion else null
         val managerUAPIVersion = Natives.managerUAPIVersion
         val lkmMode = ksuVersion?.let { if (kernelVersion.isGKI()) Natives.isLkmMode else null }
-        val isRootAvailable = rootAvailable()
+        val isRootAvailable = env.rootGranted
         val managerVersion = getManagerVersion(ksuApp)
-        val (lsposedInjected, lsposedEvidence) = LsposedProbe.detect(ksuApp)
+        val (lsposedInjected, lsposedEvidence) = env.lsposed to env.lsposedDetail
 
         return HomeUiState(
             kernelVersion = kernelVersion,
@@ -87,6 +97,8 @@ class HomeViewModel(
             ),
             lsposedInjected = lsposedInjected,
             lsposedEvidence = lsposedEvidence,
+            rootGranted = env.rootGranted,
+            rootDetail = env.rootDetail,
         )
     }
 }

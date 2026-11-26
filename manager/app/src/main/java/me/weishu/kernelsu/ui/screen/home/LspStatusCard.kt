@@ -10,10 +10,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
@@ -28,17 +30,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * 主页大卡片：只显示 LSPosed 注入检测，不读取内核版本/内核状态。
- * 没有 KSU 内核时也能正常显示。
+ * 主页大卡片：LSP 注入 + Root 权限，两者任一缺失都显示黄色警告。
+ * 不读取 KSU 内核状态；没有 KSU 内核也能检测。
  */
 @Composable
 fun LspStatusCard(
     state: HomeUiState,
     modifier: Modifier = Modifier,
+    onRefresh: () -> Unit = {},
 ) {
     val dark = isSystemInDarkTheme()
     MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
-        val injected = state.lsposedInjected
+        val lsp = state.lsposedInjected
+        val root = state.rootGranted
+        val bothReady = lsp && root
         val green = if (dark) Color(0xFF3DDC84) else Color(0xFF1B7F4C)
         val amber = if (dark) Color(0xFFFFC857) else Color(0xFFB26A00)
 
@@ -46,7 +51,7 @@ fun LspStatusCard(
             modifier = modifier.fillMaxWidth(),
             shape = RoundedCornerShape(22.dp),
             colors = CardDefaults.cardColors(
-                containerColor = if (injected) {
+                containerColor = if (bothReady) {
                     green.copy(alpha = if (dark) 0.20f else 0.14f)
                 } else {
                     amber.copy(alpha = if (dark) 0.18f else 0.12f)
@@ -56,13 +61,13 @@ fun LspStatusCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 18.dp),
+                    .padding(start = 20.dp, top = 16.dp, end = 8.dp, bottom = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Security,
                     contentDescription = null,
-                    tint = if (injected) green else amber,
+                    tint = if (bothReady) green else amber,
                     modifier = Modifier.size(24.dp),
                 )
                 Spacer(Modifier.width(12.dp))
@@ -73,9 +78,9 @@ fun LspStatusCard(
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = if (injected) "已注入" else "未检测到注入",
+                        text = if (lsp) "LSPosed：已注入" else "LSPosed：未检测到注入",
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (injected) green else amber,
+                        color = if (lsp) green else amber,
                         fontWeight = FontWeight.Medium,
                     )
                     if (state.lsposedEvidence.isNotBlank()) {
@@ -87,15 +92,37 @@ fun LspStatusCard(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
+                    Spacer(Modifier.size(4.dp))
+                    Text(
+                        text = if (root) "Root：已授权 · uid=0" else "Root：未授权",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (root) green else amber,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    if (!root && state.rootDetail.isNotBlank()) {
+                        Text(
+                            text = state.rootDetail,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
-                if (injected) {
-                    Spacer(Modifier.width(12.dp))
+                if (bothReady) {
                     Text(
                         text = "✓",
                         fontSize = 56.sp,
                         lineHeight = 56.sp,
                         fontWeight = FontWeight.Black,
                         color = green,
+                    )
+                }
+                IconButton(onClick = onRefresh) {
+                    Icon(
+                        imageVector = Icons.Rounded.Refresh,
+                        contentDescription = "重新检测",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

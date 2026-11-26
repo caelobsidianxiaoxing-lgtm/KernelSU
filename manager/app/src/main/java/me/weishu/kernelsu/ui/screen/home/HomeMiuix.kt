@@ -138,6 +138,7 @@ fun HomePagerMiuix(
                         LspStatusCard(
                             state = state,
                             modifier = Modifier.fillMaxWidth(),
+                            onRefresh = actions.onRefresh,
                         )
                         InfoCard(
                             systemInfo = state.systemInfo,
