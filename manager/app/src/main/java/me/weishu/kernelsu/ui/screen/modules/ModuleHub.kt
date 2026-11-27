@@ -118,28 +118,19 @@ fun ModuleHubPager(
     isCurrentPage: Boolean = true,
 ) {
     var selected by rememberSaveable { mutableStateOf<Int?>(null) }
+    val dark = isInDarkTheme()
 
-    // 模块页固定按 KSU 浅色主题渲染，避免跟随系统深色变成整页黑底。
-    KernelSUTheme(
-        appSettings = AppSettings(
-            colorMode = ColorMode.LIGHT,
-            keyColor = 0,
-            paletteStyle = PaletteStyle.TonalSpot,
-            colorSpec = ColorSpec.SpecVersion.SPEC_2021,
-        ),
-        uiMode = LocalUiMode.current,
-    ) {
-        MaterialTheme(colorScheme = lightColorScheme()) {
-            val entry = moduleEntries.firstOrNull { it.id == selected }
-            if (entry == null) {
-                ModuleMenu(bottomPadding = bottomInnerPadding, onOpen = { selected = it })
-            } else {
-                ModuleDetail(
-                    entry = entry,
-                    bottomPadding = bottomInnerPadding,
-                    onBack = { selected = null },
-                )
-            }
+    // 跟主页/更多/设置使用同一套 KSU 主题，不再单独强制白底。
+    MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
+        val entry = moduleEntries.firstOrNull { it.id == selected }
+        if (entry == null) {
+            ModuleMenu(bottomPadding = bottomInnerPadding, onOpen = { selected = it })
+        } else {
+            ModuleDetail(
+                entry = entry,
+                bottomPadding = bottomInnerPadding,
+                onBack = { selected = null },
+            )
         }
     }
 }
@@ -165,7 +156,7 @@ private fun ModuleMenuMiuix(bottomPadding: Dp, onOpen: (Int) -> Unit) {
             top = 16.dp,
             bottom = bottomPadding + 24.dp,
         ),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
             Column(Modifier.padding(horizontal = 8.dp)) {
@@ -182,30 +173,30 @@ private fun ModuleMenuMiuix(bottomPadding: Dp, onOpen: (Int) -> Unit) {
                 )
             }
         }
-        items(moduleEntries) { entry ->
-            MiuixCard(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = { onOpen(entry.id) },
-            ) {
-                BasicComponent(
-                    title = entry.title,
-                    summary = entry.desc,
-                    startAction = {
-                        Icon(
-                            imageVector = entry.icon,
-                            contentDescription = null,
-                            tint = MiuixTheme.colorScheme.primary,
-                            modifier = Modifier.padding(end = 6.dp),
-                        )
-                    },
-                    endActions = {
-                        Icon(
-                            imageVector = Icons.Rounded.ChevronRight,
-                            contentDescription = null,
-                            tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
-                        )
-                    },
-                )
+        item {
+            MiuixCard(modifier = Modifier.fillMaxWidth()) {
+                moduleEntries.forEach { item ->
+                    BasicComponent(
+                        title = item.title,
+                        summary = item.desc,
+                        onClick = { onOpen(item.id) },
+                        startAction = {
+                            Icon(
+                                imageVector = item.icon,
+                                contentDescription = null,
+                                tint = MiuixTheme.colorScheme.primary,
+                                modifier = Modifier.padding(end = 6.dp),
+                            )
+                        },
+                        endActions = {
+                            Icon(
+                                imageVector = Icons.Rounded.ChevronRight,
+                                contentDescription = null,
+                                tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
+                            )
+                        },
+                    )
+                }
             }
         }
     }
