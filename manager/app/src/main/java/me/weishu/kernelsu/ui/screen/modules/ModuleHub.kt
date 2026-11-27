@@ -1,4 +1,9 @@
 package me.weishu.kernelsu.ui.screen.modules
+import me.weishu.kernelsu.ui.theme.KernelSUTheme
+import me.weishu.kernelsu.ui.theme.ColorMode
+import me.weishu.kernelsu.ui.theme.AppSettings
+import com.materialkolor.dynamiccolor.ColorSpec
+import com.materialkolor.PaletteStyle
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
@@ -113,18 +118,28 @@ fun ModuleHubPager(
     isCurrentPage: Boolean = true,
 ) {
     var selected by rememberSaveable { mutableStateOf<Int?>(null) }
-    val dark = isInDarkTheme()
 
-    MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
-        val entry = moduleEntries.firstOrNull { it.id == selected }
-        if (entry == null) {
-            ModuleMenu(bottomPadding = bottomInnerPadding, onOpen = { selected = it })
-        } else {
-            ModuleDetail(
-                entry = entry,
-                bottomPadding = bottomInnerPadding,
-                onBack = { selected = null },
-            )
+    // 模块页固定按 KSU 浅色主题渲染，避免跟随系统深色变成整页黑底。
+    KernelSUTheme(
+        appSettings = AppSettings(
+            colorMode = ColorMode.LIGHT,
+            keyColor = 0,
+            paletteStyle = PaletteStyle.TonalSpot,
+            colorSpec = ColorSpec.SpecVersion.SPEC_2021,
+        ),
+        uiMode = LocalUiMode.current,
+    ) {
+        MaterialTheme(colorScheme = lightColorScheme()) {
+            val entry = moduleEntries.firstOrNull { it.id == selected }
+            if (entry == null) {
+                ModuleMenu(bottomPadding = bottomInnerPadding, onOpen = { selected = it })
+            } else {
+                ModuleDetail(
+                    entry = entry,
+                    bottomPadding = bottomInnerPadding,
+                    onBack = { selected = null },
+                )
+            }
         }
     }
 }
