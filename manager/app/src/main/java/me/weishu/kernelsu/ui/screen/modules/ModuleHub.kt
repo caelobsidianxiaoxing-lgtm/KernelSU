@@ -82,6 +82,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 
 private data class ModuleEntry(
@@ -224,13 +225,13 @@ private fun ModuleMenuMaterial(bottomPadding: Dp, onOpen: (Int) -> Unit) {
         }
         item {
             SegmentedColumn(modifier = Modifier.fillMaxWidth()) {
-                entries.forEach { entry ->
+                entries.forEach { module ->
                     item {
                         SegmentedListItem(
-                            onClick = { onOpen(entry.id) },
-                            headlineContent = { Text(entry.title) },
-                            supportingContent = { Text(entry.desc) },
-                            leadingContent = { Icon(entry.icon, null) },
+                            onClick = { onOpen(module.id) },
+                            headlineContent = { Text(module.title) },
+                            supportingContent = { Text(module.desc) },
+                            leadingContent = { Icon(module.icon, null) },
                             trailingContent = { Icon(Icons.Rounded.ChevronRight, null) },
                         )
                     }
