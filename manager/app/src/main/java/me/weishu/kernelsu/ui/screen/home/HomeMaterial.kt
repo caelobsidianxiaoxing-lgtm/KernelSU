@@ -181,10 +181,8 @@ private fun StatusCard(
     actions: HomeActions,
 ) {
     val bothReady = state.lsposedInjected && state.rootGranted
-    val green = if (isSystemInDarkTheme()) Color(0xFF3DDC84) else Color(0xFF1B7F4C)
-    val amber = if (isSystemInDarkTheme()) Color(0xFFFFC857) else Color(0xFFB26A00)
-    val container = if (isSystemInDarkTheme()) Color(0xFF1A3825) else Color(0xFFDFFAE4)
-    val contentColor = if (isSystemInDarkTheme()) Color(0xFFDFFAE4) else Color(0xFF1A3825)
+    val container = MaterialTheme.colorScheme.secondaryContainer
+    val contentColor = MaterialTheme.colorScheme.contentColorFor(container)
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -196,9 +194,9 @@ private fun StatusCard(
         ListItem(
             leadingContent = {
                 Icon(
-                    imageVector = Icons.Filled.Security,
+                    imageVector = if (bothReady) Icons.Rounded.CheckCircle else Icons.Rounded.Warning,
                     contentDescription = "LSP 检测注入",
-                    tint = if (bothReady) green else amber,
+                    tint = contentColor,
                 )
             },
             headlineContent = {
@@ -212,18 +210,18 @@ private fun StatusCard(
                     Text(
                         text = if (state.lsposedInjected) "LSPosed：已注入" else "LSPosed：未检测到注入",
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (state.lsposedInjected) green else amber,
+                        color = contentColor.copy(alpha = 0.85f),
                     )
                     Text(
                         text = if (state.rootGranted) "Root：已授权 · uid=0" else "Root：未授权",
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (state.rootGranted) green else amber,
+                        color = contentColor.copy(alpha = 0.85f),
                     )
                     if (!state.lsposedInjected && state.lsposedEvidence.isNotBlank()) {
                         Text(
                             text = state.lsposedEvidence,
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = contentColor.copy(alpha = 0.7f),
                             maxLines = 2,
                         )
                     }
@@ -231,7 +229,7 @@ private fun StatusCard(
                         Text(
                             text = state.rootDetail,
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = contentColor.copy(alpha = 0.7f),
                             maxLines = 2,
                         )
                     }
@@ -243,7 +241,7 @@ private fun StatusCard(
                         text = "✓",
                         fontSize = 32.sp,
                         fontWeight = FontWeight.Bold,
-                        color = green,
+                        color = contentColor,
                     )
                 }
             },

@@ -1,4 +1,5 @@
 package me.weishu.kernelsu.ui.screen.modules
+import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
 import me.weishu.kernelsu.ui.theme.KernelSUTheme
 import me.weishu.kernelsu.ui.theme.ColorMode
 import me.weishu.kernelsu.ui.theme.AppSettings
@@ -174,7 +175,12 @@ private fun ModuleMenuMiuix(bottomPadding: Dp, onOpen: (Int) -> Unit) {
             }
         }
         item {
-            MiuixCard(modifier = Modifier.fillMaxWidth()) {
+            MiuixCard(
+                modifier = Modifier.fillMaxWidth(),
+                colors = MiuixCardDefaults.defaultColors(
+                    color = MiuixTheme.colorScheme.secondaryContainer,
+                ),
+            ) {
                 moduleEntries.forEach { item ->
                     BasicComponent(
                         title = item.title,
@@ -184,7 +190,7 @@ private fun ModuleMenuMiuix(bottomPadding: Dp, onOpen: (Int) -> Unit) {
                             Icon(
                                 imageVector = item.icon,
                                 contentDescription = null,
-                                tint = MiuixTheme.colorScheme.primary,
+                                tint = MiuixTheme.colorScheme.onSurface,
                                 modifier = Modifier.padding(end = 6.dp),
                             )
                         },
