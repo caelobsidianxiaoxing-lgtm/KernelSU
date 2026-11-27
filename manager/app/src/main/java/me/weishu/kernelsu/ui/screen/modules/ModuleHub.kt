@@ -92,7 +92,7 @@ private data class ModuleEntry(
     val icon: ImageVector,
 )
 
-private val entries = listOf(
+private val moduleEntries = listOf(
     ModuleEntry(1, "游戏侧边栏背景", "左右透明度 · 一图分两栏 · 右栏视频", Icons.Rounded.Gamepad),
     ModuleEntry(2, "背景图与效果", "选图 · 顶部渐变 · 整体透明度 · 原图直用", Icons.Rounded.Wallpaper),
     ModuleEntry(3, "账号区文字/头像", "顶部两行文字 · 左侧头像自动裁圆", Icons.Rounded.AccountCircle),
@@ -115,7 +115,7 @@ fun ModuleHubPager(
     val dark = isSystemInDarkTheme()
 
     MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
-        val entry = entries.firstOrNull { it.id == selected }
+        val entry = moduleEntries.firstOrNull { it.id == selected }
         if (entry == null) {
             ModuleMenu(bottomPadding = bottomInnerPadding, onOpen = { selected = it })
         } else {
@@ -165,7 +165,7 @@ private fun ModuleMenuMiuix(bottomPadding: Dp, onOpen: (Int) -> Unit) {
                 )
             }
         }
-        items(entries) { entry ->
+        items(moduleEntries) { entry ->
             MiuixCard(
                 modifier = Modifier.fillMaxWidth(),
                 onClick = { onOpen(entry.id) },
@@ -225,13 +225,14 @@ private fun ModuleMenuMaterial(bottomPadding: Dp, onOpen: (Int) -> Unit) {
         }
         item {
             SegmentedColumn(modifier = Modifier.fillMaxWidth()) {
-                entries.forEach { module ->
+                moduleEntries.forEach { m ->
+                    val current = m
                     item {
                         SegmentedListItem(
-                            onClick = { onOpen(module.id) },
-                            headlineContent = { Text(module.title) },
-                            supportingContent = { Text(module.desc) },
-                            leadingContent = { Icon(module.icon, null) },
+                            onClick = { onOpen(current.id) },
+                            headlineContent = { Text(current.title) },
+                            supportingContent = { Text(current.desc) },
+                            leadingContent = { Icon(current.icon, null) },
                             trailingContent = { Icon(Icons.Rounded.ChevronRight, null) },
                         )
                     }
