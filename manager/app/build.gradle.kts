@@ -243,6 +243,9 @@ dependencies {
     implementation(libs.xz)
     implementation(libs.protobuf.kotlin.lite)
 
+    // LSPosed module entry (compile only; runtime provided by LSPosed)
+    compileOnly("de.robv.android.xposed:api:82")
+
     testImplementation(libs.junit)
 }
 

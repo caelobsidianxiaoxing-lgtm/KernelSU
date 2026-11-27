@@ -1,4 +1,12 @@
 package me.weishu.kernelsu.ui.screen.modules
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.basic.Text as MiuixText
+import top.yukonga.miuix.kmp.basic.Card as MiuixCard
+import top.yukonga.miuix.kmp.basic.BasicComponent
+import me.weishu.kernelsu.ui.component.material.SegmentedListItem
+import me.weishu.kernelsu.ui.component.material.SegmentedColumn
+import me.weishu.kernelsu.ui.UiMode
+import me.weishu.kernelsu.ui.LocalUiMode
 
 import android.app.ActivityManager
 import android.content.Context
@@ -121,11 +129,76 @@ fun ModuleHubPager(
 
 @Composable
 private fun ModuleMenu(bottomPadding: Dp, onOpen: (Int) -> Unit) {
+    when (LocalUiMode.current) {
+        UiMode.Miuix -> ModuleMenuMiuix(bottomPadding, onOpen)
+        UiMode.Material -> ModuleMenuMaterial(bottomPadding, onOpen)
+    }
+}
+
+@Composable
+private fun ModuleMenuMiuix(bottomPadding: Dp, onOpen: (Int) -> Unit) {
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding(),
+        contentPadding = PaddingValues(
+            start = 12.dp,
+            end = 12.dp,
+            top = 16.dp,
+            bottom = bottomPadding + 24.dp,
+        ),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        item {
+            Column(Modifier.padding(horizontal = 8.dp)) {
+                MiuixText(
+                    text = "模块",
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MiuixTheme.colorScheme.onBackground,
+                )
+                MiuixText(
+                    text = "外观增强 · 仅 UI 预览，不执行功能",
+                    fontSize = 14.sp,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                )
+            }
+        }
+        items(entries) { entry ->
+            MiuixCard(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { onOpen(entry.id) },
+            ) {
+                BasicComponent(
+                    title = entry.title,
+                    summary = entry.desc,
+                    startAction = {
+                        Icon(
+                            imageVector = entry.icon,
+                            contentDescription = null,
+                            tint = MiuixTheme.colorScheme.primary,
+                            modifier = Modifier.padding(end = 6.dp),
+                        )
+                    },
+                    endActions = {
+                        Icon(
+                            imageVector = Icons.Rounded.ChevronRight,
+                            contentDescription = null,
+                            tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
+                        )
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ModuleMenuMaterial(bottomPadding: Dp, onOpen: (Int) -> Unit) {
     val scheme = MaterialTheme.colorScheme
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(scheme.background)
             .statusBarsPadding(),
         contentPadding = PaddingValues(
             start = 16.dp,
@@ -133,7 +206,6 @@ private fun ModuleMenu(bottomPadding: Dp, onOpen: (Int) -> Unit) {
             top = 16.dp,
             bottom = bottomPadding + 24.dp,
         ),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
             Column {
@@ -147,46 +219,21 @@ private fun ModuleMenu(bottomPadding: Dp, onOpen: (Int) -> Unit) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = scheme.onSurfaceVariant,
                 )
+                Spacer(Modifier.height(12.dp))
             }
         }
-        items(entries) { entry ->
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onOpen(entry.id) },
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = scheme.surfaceContainerHigh),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        imageVector = entry.icon,
-                        contentDescription = null,
-                        tint = scheme.primary,
-                        modifier = Modifier.size(24.dp),
-                    )
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            text = entry.title,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = scheme.onSurface,
-                        )
-                        Text(
-                            text = entry.desc,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = scheme.onSurfaceVariant,
+        item {
+            SegmentedColumn(modifier = Modifier.fillMaxWidth()) {
+                entries.forEach { entry ->
+                    item {
+                        SegmentedListItem(
+                            onClick = { onOpen(entry.id) },
+                            headlineContent = { Text(entry.title) },
+                            supportingContent = { Text(entry.desc) },
+                            leadingContent = { Icon(entry.icon, null) },
+                            trailingContent = { Icon(Icons.Rounded.ChevronRight, null) },
                         )
                     }
-                    Icon(
-                        imageVector = Icons.Rounded.ChevronRight,
-                        contentDescription = null,
-                        tint = scheme.onSurfaceVariant,
-                    )
                 }
             }
         }

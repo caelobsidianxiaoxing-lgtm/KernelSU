@@ -227,49 +227,68 @@ private fun StatusCard(
     actions: HomeActions,
 ) {
     val bothReady = state.lsposedInjected && state.rootGranted
-    val green = if (isInDarkTheme()) Color(0xFF3DDC84) else Color(0xFF1B7F4C)
-    val amber = if (isInDarkTheme()) Color(0xFFFFC857) else Color(0xFFB26A00)
-    val tint = if (bothReady) green else amber
     val cardColor = if (isInDarkTheme()) Color(0xFF1A3825) else Color(0xFFDFFAE4)
-    val summary = buildString {
-        append(if (state.lsposedInjected) "LSPosed：已注入" else "LSPosed：未检测到注入")
-        append("\n")
-        append(if (state.rootGranted) "Root：已授权 · uid=0" else "Root：未授权")
-        if (!state.lsposedInjected && state.lsposedEvidence.isNotBlank()) {
-            append("\n").append(state.lsposedEvidence)
-        }
-        if (!state.rootGranted && state.rootDetail.isNotBlank()) {
-            append("\n").append(state.rootDetail)
-        }
-    }
+    val contentColor = if (isInDarkTheme()) Color(0xFFDFFAE4) else Color(0xFF173B25)
+    val accent = if (bothReady) Color(0xFF36D167) else Color(0xFFFFC857)
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        onClick = actions.onRefresh,
         colors = CardDefaults.defaultColors(color = cardColor),
+        onClick = actions.onRefresh,
+        pressFeedbackType = PressFeedbackType.Tilt,
     ) {
-        BasicComponent(
-            title = "LSP 检测注入",
-            summary = summary,
-            startAction = {
-                Icon(
-                    Icons.Filled.Security,
-                    contentDescription = "LSP 检测注入",
-                    modifier = Modifier.padding(end = 6.dp),
-                    tint = tint,
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(150.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.CheckCircleOutline,
+                contentDescription = null,
+                tint = accent.copy(alpha = 0.85f),
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .offset(x = 27.dp, y = 31.dp)
+                    .size(110.dp),
+            )
+            Column(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(start = 20.dp, top = 16.dp, end = 96.dp),
+            ) {
+                Text(
+                    text = "LSP 检测注入",
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = contentColor,
                 )
-            },
-            endActions = {
-                if (bothReady) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = if (state.lsposedInjected) "LSPosed：已注入" else "LSPosed：未检测到注入",
+                    fontSize = 15.sp,
+                    color = contentColor.copy(alpha = 0.9f),
+                )
+                Text(
+                    text = if (state.rootGranted) "Root：已授权 · uid=0" else "Root：未授权",
+                    fontSize = 15.sp,
+                    color = contentColor.copy(alpha = 0.9f),
+                )
+                if (!state.lsposedInjected && state.lsposedEvidence.isNotBlank()) {
                     Text(
-                        text = "✓",
-                        fontSize = 36.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = green,
+                        text = state.lsposedEvidence,
+                        fontSize = 12.sp,
+                        color = contentColor.copy(alpha = 0.7f),
                     )
                 }
-            },
-        )
+                if (!state.rootGranted && state.rootDetail.isNotBlank()) {
+                    Text(
+                        text = state.rootDetail,
+                        fontSize = 12.sp,
+                        color = contentColor.copy(alpha = 0.7f),
+                    )
+                }
+            }
+        }
     }
 }
 
