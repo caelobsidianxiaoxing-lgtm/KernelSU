@@ -7,6 +7,7 @@ import me.weishu.kernelsu.ui.component.material.SegmentedListItem
 import me.weishu.kernelsu.ui.component.material.SegmentedColumn
 import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.LocalUiMode
+import me.weishu.kernelsu.ui.theme.isInDarkTheme
 
 import android.app.ActivityManager
 import android.content.Context
@@ -112,7 +113,7 @@ fun ModuleHubPager(
     isCurrentPage: Boolean = true,
 ) {
     var selected by rememberSaveable { mutableStateOf<Int?>(null) }
-    val dark = isSystemInDarkTheme()
+    val dark = isInDarkTheme()
 
     MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
         val entry = moduleEntries.firstOrNull { it.id == selected }
@@ -141,6 +142,7 @@ private fun ModuleMenuMiuix(bottomPadding: Dp, onOpen: (Int) -> Unit) {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
+            .background(MiuixTheme.colorScheme.background)
             .statusBarsPadding(),
         contentPadding = PaddingValues(
             start = 12.dp,
@@ -200,6 +202,7 @@ private fun ModuleMenuMaterial(bottomPadding: Dp, onOpen: (Int) -> Unit) {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
+            .background(scheme.background)
             .statusBarsPadding(),
         contentPadding = PaddingValues(
             start = 16.dp,
