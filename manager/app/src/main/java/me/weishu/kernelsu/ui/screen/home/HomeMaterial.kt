@@ -183,12 +183,13 @@ private fun StatusCard(
     val bothReady = state.lsposedInjected && state.rootGranted
     val green = if (isSystemInDarkTheme()) Color(0xFF3DDC84) else Color(0xFF1B7F4C)
     val amber = if (isSystemInDarkTheme()) Color(0xFFFFC857) else Color(0xFFB26A00)
-    val container = if (bothReady) green.copy(alpha = 0.16f) else amber.copy(alpha = 0.14f)
+    val container = if (isSystemInDarkTheme()) Color(0xFF1A3825) else Color(0xFFDFFAE4)
+    val contentColor = if (isSystemInDarkTheme()) Color(0xFFDFFAE4) else Color(0xFF1A3825)
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = container,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        contentColor = contentColor,
         shape = MaterialTheme.shapes.large,
         onClick = actions.onRefresh,
     ) {

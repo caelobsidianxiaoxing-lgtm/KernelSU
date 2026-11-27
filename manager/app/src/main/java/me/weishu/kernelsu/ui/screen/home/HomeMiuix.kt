@@ -230,6 +230,7 @@ private fun StatusCard(
     val green = if (isInDarkTheme()) Color(0xFF3DDC84) else Color(0xFF1B7F4C)
     val amber = if (isInDarkTheme()) Color(0xFFFFC857) else Color(0xFFB26A00)
     val tint = if (bothReady) green else amber
+    val cardColor = if (isInDarkTheme()) Color(0xFF1A3825) else Color(0xFFDFFAE4)
     val summary = buildString {
         append(if (state.lsposedInjected) "LSPosed：已注入" else "LSPosed：未检测到注入")
         append("\n")
@@ -245,6 +246,7 @@ private fun StatusCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         onClick = actions.onRefresh,
+        colors = CardDefaults.defaultColors(color = cardColor),
     ) {
         BasicComponent(
             title = "LSP 检测注入",
