@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 深色模式只覆盖启动页底色，不改自适应图标（桌面图标不随主题变色） -->
+    <color name="ic_splash_background">#FF1A3825</color>
+    <color name="ic_splash_icon_background">#FF1A3825</color>
+</resources>

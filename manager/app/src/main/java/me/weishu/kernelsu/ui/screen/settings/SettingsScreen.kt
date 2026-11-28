@@ -1,6 +1,13 @@
 package me.weishu.kernelsu.ui.screen.settings
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableTransitionState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
@@ -15,6 +22,7 @@ import me.weishu.kernelsu.ui.LocalUiMode
 import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.navigation3.Navigator
 import me.weishu.kernelsu.ui.navigation3.Route
+import me.weishu.kernelsu.ui.util.rememberMotionEnabled
 import me.weishu.kernelsu.ui.viewmodel.SettingsViewModel
 
 @Composable
@@ -63,8 +71,18 @@ fun SettingPager(
         onOpenAbout = { navigator.push(Route.About) },
     )
 
-    when (LocalUiMode.current) {
-        UiMode.Miuix -> SettingPagerMiuix(uiState, actions, bottomInnerPadding)
-        UiMode.Material -> SettingPagerMaterial(uiState, actions, bottomInnerPadding)
+    // 设置 Tab 首次显示时轻量淡入，避免与其他页面切换的硬切。
+    val motion = rememberMotionEnabled()
+    val visibleState = remember { MutableTransitionState(false).apply { targetState = true } }
+
+    AnimatedVisibility(
+        visibleState = visibleState,
+        enter = if (motion) fadeIn(tween(150)) else EnterTransition.None,
+        exit = ExitTransition.None,
+    ) {
+        when (LocalUiMode.current) {
+            UiMode.Miuix -> SettingPagerMiuix(uiState, actions, bottomInnerPadding)
+            UiMode.Material -> SettingPagerMaterial(uiState, actions, bottomInnerPadding)
+        }
     }
 }
