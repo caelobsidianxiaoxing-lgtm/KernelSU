@@ -249,7 +249,7 @@ internal fun ModuleSlider(
         }
         Spacer(Modifier.height(if (miuix) 4.dp else 0.dp))
         if (miuix) {
-            MiuixSlider(value = value, onValueChange = onChange)
+            MiuixSlider(value = value, onValueChange = onChange, valueRange = 0f..1f)
         } else {
             Slider(value = value, onValueChange = onChange)
         }
@@ -423,14 +423,14 @@ internal fun ModuleHint(text: String) {
             text = text,
             fontSize = 12.sp,
             color = style.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp, top = 4.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp),
         )
     } else {
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall,
             color = style.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 4.dp, top = 4.dp),
+            modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp),
         )
     }
 }
